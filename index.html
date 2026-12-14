@@ -1627,91 +1627,35 @@ convertImgBtn.addEventListener(
                     );
 
 
+                // Match each PDF page to the image dimensions.
+                // This keeps portrait images portrait, landscape images
+                // landscape, and fills the page edge-to-edge without margins.
                 const orient =
-                    processed.width >
-                    processed.height
+                    processed.width > processed.height
                     ? 'l'
                     : 'p';
 
+                // Convert image pixels to PDF points while preserving aspect ratio.
+                const pageWidth = processed.width * 0.75;
+                const pageHeight = processed.height * 0.75;
 
                 if (i === 0) {
-
-                    doc =
-                        new jsPDF({
-
-                            orientation: orient,
-                            unit: 'pt',
-                            format: 'a4'
-
-                        });
-
+                    doc = new jsPDF({
+                        orientation: orient,
+                        unit: 'pt',
+                        format: [pageWidth, pageHeight]
+                    });
                 } else {
-
-                    doc.addPage(
-                        'a4',
-                        orient
-                    );
-
+                    doc.addPage([pageWidth, pageHeight], orient);
                 }
-
-
-                const pageWidth =
-                    doc.internal.pageSize.getWidth();
-
-                const pageHeight =
-                    doc.internal.pageSize.getHeight();
-
-
-                const imgRatio =
-                    processed.width /
-                    processed.height;
-
-                const pageRatio =
-                    pageWidth /
-                    pageHeight;
-
-
-                let finalWidth;
-                let finalHeight;
-
-
-                if (imgRatio > pageRatio) {
-
-                    finalWidth = pageWidth;
-
-                    finalHeight =
-                        pageWidth /
-                        imgRatio;
-
-                } else {
-
-                    finalHeight = pageHeight;
-
-                    finalWidth =
-                        pageHeight *
-                        imgRatio;
-
-                }
-
-
-                const x =
-                    (pageWidth -
-                    finalWidth) / 2;
-
-                const y =
-                    (pageHeight -
-                    finalHeight) / 2;
-
 
                 doc.addImage(
                     processed.data,
-                    processed.isCompressed
-                        ? 'JPEG'
-                        : undefined,
-                    x,
-                    y,
-                    finalWidth,
-                    finalHeight,
+                    processed.isCompressed ? 'JPEG' : undefined,
+                    0,
+                    0,
+                    pageWidth,
+                    pageHeight,
                     undefined,
                     'FAST'
                 );
